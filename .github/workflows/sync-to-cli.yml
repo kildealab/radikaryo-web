@@ -39,6 +39,11 @@ jobs:
           ssh-key: ${{ secrets.CLI_REPO_DEPLOY_KEY }}
           path: cli
 
+      - name: Show which key the secret holds
+        env:
+          KEY: ${{ secrets.CLI_REPO_DEPLOY_KEY }}
+        run: echo "$KEY" | ssh-keygen -lf /dev/stdin
+
       - name: Copy the website into the CLI repository and push
         env:
           SOURCE_SHA: ${{ github.sha }}
