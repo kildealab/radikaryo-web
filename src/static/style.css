@@ -88,15 +88,25 @@ main > section > h2 { text-align: center; font-size: 2rem; padding-bottom: 0.5re
 #how-to-use summary:hover .hint { text-decoration: underline; }
 #how-to-use .guide { padding-top: 1rem; }
 
-/* "1. Data" and "2. Genome": the choices of each section side by side, centred. The three genome choices sit in
-   equal columns (one under the other on phones). */
+/* "1. Data" and "2. Genome": the choices of each section side by side, centred. */
 main form > fieldset { margin-bottom: 1.5rem; }
 main form .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem; margin-bottom: 1rem; }
 main form fieldset .choices > label { display: inline-flex; align-items: center; margin: 0; }
 main form .choices input[type=radio] { flex-shrink: 0; }
-main form .choices.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem 1.5rem; }
-main form .choices.three > label { justify-content: center; text-align: left; }
-@media (max-width: 700px) { main form .choices.three { grid-template-columns: 1fr; } }
+/* Genome choices on a six-column grid. First row: the three human builds, two columns each, aligned left, centre and
+   right. Second row: Generic and User-defined, centred on columns 2-3 and 4-5, so each sits between two builds.
+   One under the other on phones. */
+main form .choices.genomes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem 1.5rem; }
+main form .choices.genomes > label { grid-column: span 2; text-align: left; }
+main form .choices.genomes > label:nth-child(1) { justify-self: start; }
+main form .choices.genomes > label:nth-child(2) { justify-self: center; }
+main form .choices.genomes > label:nth-child(3) { justify-self: end; }
+main form .choices.genomes > label:nth-child(4) { grid-column: 2 / span 2; justify-self: center; }
+main form .choices.genomes > label:nth-child(5) { grid-column: 4 / span 2; justify-self: center; }
+@media (max-width: 700px) {
+  main form .choices.genomes { grid-template-columns: 1fr; }
+  main form .choices.genomes > label, main form .choices.genomes > label:nth-child(n) { grid-column: 1; justify-self: start; }
+}
 
 /* "User-defined" genome: framed panel with the kind of file and its own drop box, shown by input.js */
 #annotation { border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius);

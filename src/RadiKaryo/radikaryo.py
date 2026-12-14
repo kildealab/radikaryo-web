@@ -5,18 +5,24 @@ from pathlib import Path
 from app.config import RADIKARYO_PATH, TIMEOUT_SECONDS
 
 
-def run_radikaryo(file_path: Path, input_file_type: str, user_folder: Path, genome: str = "human",
+# The website's genome choices and radikaryo's genome option after -k for each ("user" is -u, with the visitor's file)
+GENOME_OPTIONS = {"hs1": "--hs1", "hg38": "--hg38", "hg19": "--hg19", "generic": "-g"}
+
+
+def run_radikaryo(file_path: Path, input_file_type: str, user_folder: Path, genome: str = "hs1",
                   annotation_kind: str = None, annotation_path: Path = None):
-    """Runs: radikaryo --sdd|--sdr <file_path> -kh|-ko|-ku --cytoband|--centromere <annotation_path> <user_folder>
-    genome: "human" (-kh), "other" (-ko) or "user" (-ku, with annotation_kind "cytoband" or "centromere" and its file).
+    """Runs: radikaryo --sdd|--sdr <file_path> -k <genome> <user_folder>, with <genome> one of --hs1, --hg38, --hg19, -g,
+    -u --cytoband|--centromere <annotation_path>.
+    genome: "hs1" (--hs1, human T2T-CHM13v2.0), "hg38" (--hg38, human GRCh38), "hg19" (--hg19, human GRCh37), "generic" (-g)
+    or "user" (-u, with annotation_kind "cytoband" or "centromere" and its file).
     radikaryo writes the summary file and the karyogram viewer (in user_folder/temp/) there.
     Returns (success, messages): on failure radikaryo's error messages; on success its warnings, or None."""
-    # Argument order is fixed by radikaryo: --sdd|--sdr <file> [-kh|-ko|-ku --cytoband|--centromere <file>] [output directory last].
-    command = [str(RADIKARYO_PATH), f"--{input_file_type}", str(file_path)]
+    # Argument order is fixed by radikaryo: --sdd|--sdr <file> [-k <genome>] [output directory last].
+    command = [str(RADIKARYO_PATH), f"--{input_file_type}", str(file_path), "-k"]
     if genome == "user":
-        command += ["-ku", f"--{annotation_kind}", str(annotation_path)]
+        command += ["-u", f"--{annotation_kind}", str(annotation_path)]
     else:
-        command.append("-kh" if genome == "human" else "-ko")
+        command.append(GENOME_OPTIONS[genome])
     command.append(str(user_folder))
 
     # radikaryo must never open a browser itself: the website shows the viewer. On the server there is no screen, so it

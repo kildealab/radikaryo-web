@@ -16,11 +16,12 @@ data, so you can see at a glance which chromosomes are damaged or mutated.
 
 1. Under **1. Data**, choose **SDD** or **SDR**, then drop your file onto the dashed box, click **Choose File**,
    or paste the file's contents into the text box.
-2. Under **2. Genome**, choose **Human**, **Other** or **User-defined** (then also give your cytoband or centromere file).
+2. Under **2. Genome**, choose a **Human** genome build (T2T-CHM13v2.0, GRCh38 or GRCh37), **Generic** or **User-defined**
+   (then also give your cytoband or centromere file).
 3. Click **Draw karyograms**.
 4. When "Karyograms ready" appears, click **Open karyogram viewer** or **Download summary file**.
 
-**For more information, see 'external webpage for user instructions'.**
+** For more information, see 'external webpage for user instructions'. **
 
 Questions or problems: open an issue on [GitHub](https://github.com/kildealab/RadiKaryo)
 or contact the [Kildea Lab](https://kildealab.com).

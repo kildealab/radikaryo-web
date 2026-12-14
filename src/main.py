@@ -23,6 +23,8 @@ from RadiKaryo.radikaryo import run_radikaryo
 MAX_INPUT_BYTES = MAX_INPUT_MB * 1024 * 1024
 MAX_ANNOTATION_MB = 5                                # User-defined cytoband/centromere file (UCSC ones are < 100 kB)
 MAX_ANNOTATION_BYTES = MAX_ANNOTATION_MB * 1024 * 1024
+# Genome choices under "2. Genome" (the form's values), each turned into radikaryo's option in RadiKaryo/radikaryo.py
+GENOMES = ("hs1", "hg38", "hg19", "generic", "user")
 
 # Shown at the bottom of the page.
 AUTHOR = "Samy Boutros"
@@ -65,8 +67,8 @@ def static_version(name):
 
 
 def radikaryo_version():
-    """Asks the radikaryo executable for its version ("radikaryo -v" prints e.g. "RadiKaryo v1.7") and returns just
-    the number, e.g. "1.7", so the footer always matches the program the site runs. Returns None if the executable
+    """Asks the radikaryo executable for its version ("radikaryo -v" prints e.g. "RadiKaryo v1.8") and returns just
+    the number, e.g. "1.8", so the footer always matches the program the site runs. Returns None if the executable
     is missing or does not answer; the page then leaves the version line out. Changes nothing."""
     try:
         result = subprocess.run([str(RADIKARYO_PATH), "-v"], capture_output=True, text=True, timeout=10)
@@ -171,15 +173,19 @@ def get(session):
                     Textarea(name="data_text", id="text", rows=10, placeholder="...or paste the file contents here"),
                     Small("A chosen file is shown in the text box; editing the box uses your text instead."),
                 ),
-                # 2. Genome: where the centromeres (and cytobands) come from; Human is chosen when the page opens.
-                # "User-defined" opens the panel below (input.js shows and hides it), for one UCSC-style cytoband or
-                # centromere file.
+                # 2. Genome: where the centromeres (and cytobands) come from; Human T2T-CHM13v2.0 is chosen when the
+                # page opens. First row: the three built-in human builds (left, centre, right); second row: Generic and
+                # User-defined, each between two of them (layout in style.css). "User-defined" opens the panel below
+                # (input.js shows and hides it), for one UCSC-style cytoband or centromere file.
                 Fieldset(
                     Legend("2. Genome"),
-                    Div(choice("genome", "human", "Human (T2T-CHM13v2.0 centromeres + cytobands)", checked=True),
-                        choice("genome", "other", "Other (centromeres at 50% chromosome length)"),
-                        choice("genome", "user", "User-defined (your own file)"),
-                        cls="choices three"),
+                    Div(choice("genome", "hs1", "Human - Genome build T2T\u2011CHM13v2.0 (hs1) (2022)",   # \u2011: hyphen that never breaks the line
+                               checked=True),
+                        choice("genome", "hg38", "Human - Genome build GRCh38 (hg38) (2013)"),
+                        choice("genome", "hg19", "Human - Genome build GRCh37 (hg19) (2009)"),
+                        choice("genome", "generic", "Generic (Centromeres at 50% chromosome length)"),
+                        choice("genome", "user", "User-defined (your own centromere/cytoband txt files)"),
+                        cls="choices genomes"),
                     Div(
                         Div("Your file is a:", cls="kind-title"),
                         Div(choice("annotation_kind", "cytoband", "Cytoband file (centromeres + cytobands)"),
@@ -254,7 +260,7 @@ async def run(req):
     # Nothing is guessed from the data: the visitor picks the file type and the genome.
     if input_file_type not in ("sdd", "sdr"):
         return error_box("Please choose SDD or SDR under \"1. Data\".")
-    if genome not in ("human", "other", "user"):
+    if genome not in GENOMES:
         return error_box("Please choose a genome under \"2. Genome\".")
 
     # User-defined genome: one cytoband or centromere file, of the kind the visitor says it is.
