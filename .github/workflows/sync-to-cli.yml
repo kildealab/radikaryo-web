@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CLI_REPO: kildealab/RadiKaryo   # owner/name of the CLI repository
+  CLI_REPO: samyb-23/RadiKaryo   # owner/name of the CLI repository
   CLI_BRANCH: main                # branch of the CLI repository to update
   TARGET_DIR: RadiKaryo-web       # folder inside the CLI repository
 
