@@ -1,0 +1,46 @@
+# Copies every committed file of this website repository into a folder of the
+# RadiKaryo CLI repository, then commits and pushes there. Runs on each push to
+# the website's main branch. The copy is one-way: the folder in the CLI repository
+# always ends up identical to this repository (minus .github/), so files deleted
+# here are deleted there too. Only committed files are copied, so .env never leaves.
+#
+# Place this file at .github/workflows/sync-to-cli.yml in the RadiKaryo-web repository.
+
+name: Sync website into CLI repo
+
+on:
+  push:
+    branches: [main]          # website branch to watch (change to master if needed)
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+concurrency:
+  group: sync-to-cli          # one sync at a time, in push order
+  cancel-in-progress: false
+
+env:
+  CLI_REPO: kildealab/RadiKaryo   # owner/name of the CLI repository
+  CLI_BRANCH: main                # branch of the CLI repository to update
+  TARGET_DIR: RadiKaryo-web       # folder inside the CLI repository
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the website
+        uses: actions/checkout@v4
+        with:
+          path: web
+
+      - name: Check out the CLI repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CLI_REPO }}
+          ref: ${{ env.CLI_BRANCH }}
+          ssh-key: ${{ secrets.CLI_REPO_DEPLOY_KEY }}
+          path: cli
+
+      - name: Copy the website into the CLI repository and push
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REPO: ${{ github.repository }}
+        run: bash web/.github/sync/mirror-into-cli.sh web cli
