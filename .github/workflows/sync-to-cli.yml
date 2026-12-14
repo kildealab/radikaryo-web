@@ -42,7 +42,10 @@ jobs:
       - name: Show which key the secret holds
         env:
           KEY: ${{ secrets.CLI_REPO_DEPLOY_KEY }}
-        run: echo "$KEY" | ssh-keygen -lf /dev/stdin
+        run: |
+          f="$RUNNER_TEMP/k"; printf '%s\n' "$KEY" > "$f"; chmod 600 "$f"
+          ssh-keygen -y -f "$f" | ssh-keygen -lf -
+          rm "$f"
 
       - name: Copy the website into the CLI repository and push
         env:
