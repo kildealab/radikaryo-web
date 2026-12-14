@@ -10,7 +10,7 @@ name: Sync website into CLI repo
 
 on:
   push:
-    branches: [main]          # website branch to watch (change to master if needed)
+    branches: [master]          # website branch to watch (change to master if needed)
   workflow_dispatch:          # lets you run it by hand from the Actions tab
 
 concurrency:
