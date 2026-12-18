@@ -284,6 +284,34 @@ def site_footer():
         cls="site-footer",
     )
 
+# ------------------------------------------
+# Search engine robots crawlers and site verifications
+# ------------------------------------------
+TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
+# Give verification routes priority
+
+
+
+@rt('/robots.txt')
+def robots():
+    return FileResponse('static/robots.txt', media_type='text/plain')
+
+@rt('/sitemap.xml')
+def sitemap():
+    return FileResponse('static/sitemap.xml', media_type='application/xml')
+
+@rt("/google073cde33dc21f776.html")
+def google_verification():
+    print("google073cde33dc21f776.html")
+    return FileResponse(
+        TEMPLATES_DIR / "google073cde33dc21f776.html",
+        media_type="text/html"
+    )
+verification_path = ("/google073cde33dc21f776.html",)
+for path in verification_path:
+    route = next(r for r in app.router.routes if r.path == path)
+    app.router.routes.remove(route)
+    app.router.routes.insert(0, route)
 
 # ------------------------------------------
 # Running radikaryo
